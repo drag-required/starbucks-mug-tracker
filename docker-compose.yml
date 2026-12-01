@@ -1,0 +1,26 @@
+services:
+  starbucks-mug-tracker:
+    build: .
+    # Or pull prebuilt multi-arch image from GHCR once published:
+    # image: ghcr.io/drag-required/starbucks-mug-tracker:latest
+    container_name: starbucks-mug-tracker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - mug_data:/data
+    environment:
+      - PORT=3000
+      - DATA_DIR=/data
+      - APP_TITLE=Starbucks Mug Tracker
+      # Optional: set ADMIN_PASSWORD in your .env file to lock edits behind a login cookie
+      # - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      # - PUBLIC_READONLY=true
+      # - TZ=UTC
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+
+volumes:
+  mug_data:
