@@ -8,7 +8,12 @@ import {
   type UserMug,
 } from '@starbucks-mug-tracker/shared';
 import { Crosshair, Eye, Layers, Plus } from 'lucide-react';
-import { getCountriesGeoJson, getUsStatesGeoJson } from '../utils/geoBoundaries';
+import {
+  getAvailableCountryCodes,
+  getAvailableStateCodes,
+  getCountriesGeoJson,
+  getSubdivisionsGeoJson,
+} from '../utils/geoBoundaries';
 
 interface MapViewProps {
   mugs: UserMug[];
@@ -23,17 +28,20 @@ interface MapViewProps {
 }
 
 const SOURCE_COUNTRIES = 'smt-owned-countries';
-const SOURCE_US_STATES = 'smt-owned-us-states';
-const SOURCE_NON_US_STATES = 'smt-owned-non-us-states';
+const SOURCE_SMALL_COUNTRIES = 'smt-owned-small-countries';
+const SOURCE_US_STATES = 'smt-owned-subdivisions';
+const SOURCE_NON_US_STATES = 'smt-owned-fallback-states';
 const SOURCE_CITIES = 'smt-owned-cities';
 const SOURCE_UNOWNED = 'smt-unowned-catalog';
 
 const LAYER_COUNTRIES_FILL = 'smt-countries-fill';
 const LAYER_COUNTRIES_LINE = 'smt-countries-line';
-const LAYER_US_STATES_FILL = 'smt-us-states-fill';
-const LAYER_US_STATES_LINE = 'smt-us-states-line';
-const LAYER_NON_US_STATES_CIRCLE = 'smt-non-us-states-circle';
-const LAYER_NON_US_STATES_LABEL = 'smt-non-us-states-label';
+const LAYER_SMALL_COUNTRIES_CIRCLE = 'smt-small-countries-circle';
+const LAYER_SMALL_COUNTRIES_LABEL = 'smt-small-countries-label';
+const LAYER_US_STATES_FILL = 'smt-subdivisions-fill';
+const LAYER_US_STATES_LINE = 'smt-subdivisions-line';
+const LAYER_NON_US_STATES_CIRCLE = 'smt-fallback-states-circle';
+const LAYER_NON_US_STATES_LABEL = 'smt-fallback-states-label';
 const LAYER_CITIES_CLUSTERS = 'smt-cities-clusters';
 const LAYER_CITIES_CLUSTER_COUNT = 'smt-cities-cluster-count';
 const LAYER_CITIES_POINTS = 'smt-cities-points';
@@ -120,7 +128,11 @@ export function MapView({
 
   // Precompute GeoJSON payloads & mug lookup maps
   const geoData = useMemo(() => {
+    const availableCountryCodes = getAvailableCountryCodes();
+    const availableStateCodes = getAvailableStateCodes();
+
     const countryMugsByCode = new Map<string, UserMug[]>();
+    const smallCountryMugs: UserMug[] = [];
     const usStateMugsByCode = new Map<string, UserMug[]>();
     const nonUsStateMugs: UserMug[] = [];
     const cityGroups = new Map<string, UserMug[]>();
@@ -130,8 +142,11 @@ export function MapView({
         const list = countryMugsByCode.get(mug.countryCode) ?? [];
         list.push(mug);
         countryMugsByCode.set(mug.countryCode, list);
+        if (!availableCountryCodes.has(mug.countryCode)) {
+          smallCountryMugs.push(mug);
+        }
       } else if (mug.level === 'state') {
-        if (mug.countryCode === 'US' && mug.stateCode) {
+        if (mug.stateCode && availableStateCodes.has(mug.stateCode)) {
           const list = usStateMugsByCode.get(mug.stateCode) ?? [];
           list.push(mug);
           usStateMugsByCode.set(mug.stateCode, list);
@@ -154,10 +169,28 @@ export function MapView({
       ),
     };
 
-    const allUsStates = getUsStatesGeoJson();
+    const smallCountriesByCode = new Map<string, UserMug[]>();
+    for (const mug of smallCountryMugs) {
+      const list = smallCountriesByCode.get(mug.countryCode) ?? [];
+      list.push(mug);
+      smallCountriesByCode.set(mug.countryCode, list);
+    }
+    const smallCountriesFc: GeoJSON.FeatureCollection = {
+      type: 'FeatureCollection',
+      features: [...smallCountriesByCode.entries()].map(([countryCode, list]) => ({
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [list[0].longitude, list[0].latitude] },
+        properties: {
+          countryCode,
+          name: list[0].countryName,
+        },
+      })),
+    };
+
+    const allSubdivisions = getSubdivisionsGeoJson();
     const usStatesFc: GeoJSON.FeatureCollection = {
       type: 'FeatureCollection',
-      features: allUsStates.features.filter((f) =>
+      features: allSubdivisions.features.filter((f) =>
         usStateMugsByCode.has(String(f.properties?.stateCode ?? '')),
       ),
     };
@@ -218,6 +251,7 @@ export function MapView({
       cityGroups,
       unownedById,
       countriesFc,
+      smallCountriesFc,
       usStatesFc,
       nonUsStatesFc,
       citiesFc,
@@ -253,6 +287,39 @@ export function MapView({
           'line-width': 1.5,
         },
       });
+    }
+
+    if (!map.getSource(SOURCE_SMALL_COUNTRIES)) {
+      map.addSource(SOURCE_SMALL_COUNTRIES, { type: 'geojson', data: emptyFc() });
+      map.addLayer({
+        id: LAYER_SMALL_COUNTRIES_CIRCLE,
+        type: 'circle',
+        source: SOURCE_SMALL_COUNTRIES,
+        paint: {
+          'circle-color': '#00704A',
+          'circle-radius': 9,
+          'circle-stroke-color': '#FAF7F2',
+          'circle-stroke-width': 2,
+        },
+      });
+      if (hasGlyphs) {
+        map.addLayer({
+          id: LAYER_SMALL_COUNTRIES_LABEL,
+          type: 'symbol',
+          source: SOURCE_SMALL_COUNTRIES,
+          layout: {
+            'text-field': ['get', 'name'],
+            'text-size': 11,
+            'text-offset': [0, 1.35],
+            'text-anchor': 'top',
+          },
+          paint: {
+            'text-color': state.theme === 'dark' ? '#f5f0e8' : '#1E3932',
+            'text-halo-color': state.theme === 'dark' ? '#12100e' : '#faf7f2',
+            'text-halo-width': 1.5,
+          },
+        });
+      }
     }
 
     if (!map.getSource(SOURCE_US_STATES)) {
@@ -414,6 +481,9 @@ export function MapView({
     }
 
     (map.getSource(SOURCE_COUNTRIES) as maplibregl.GeoJSONSource).setData(data.countriesFc);
+    (map.getSource(SOURCE_SMALL_COUNTRIES) as maplibregl.GeoJSONSource).setData(
+      data.smallCountriesFc,
+    );
     (map.getSource(SOURCE_US_STATES) as maplibregl.GeoJSONSource).setData(data.usStatesFc);
     (map.getSource(SOURCE_NON_US_STATES) as maplibregl.GeoJSONSource).setData(data.nonUsStatesFc);
     (map.getSource(SOURCE_CITIES) as maplibregl.GeoJSONSource).setData(data.citiesFc);
@@ -427,6 +497,8 @@ export function MapView({
 
     setVis(LAYER_COUNTRIES_FILL, state.showCountries);
     setVis(LAYER_COUNTRIES_LINE, state.showCountries);
+    setVis(LAYER_SMALL_COUNTRIES_CIRCLE, state.showCountries);
+    setVis(LAYER_SMALL_COUNTRIES_LABEL, state.showCountries);
     setVis(LAYER_US_STATES_FILL, state.showStates);
     setVis(LAYER_US_STATES_LINE, state.showStates);
     setVis(LAYER_NON_US_STATES_CIRCLE, state.showStates);
@@ -469,6 +541,7 @@ export function MapView({
       LAYER_UNOWNED_POINTS,
       LAYER_UNOWNED_CLUSTERS,
       LAYER_NON_US_STATES_CIRCLE,
+      LAYER_SMALL_COUNTRIES_CIRCLE,
       LAYER_US_STATES_FILL,
       LAYER_COUNTRIES_FILL,
     ];
@@ -631,7 +704,7 @@ export function MapView({
         return;
       }
 
-      if (layerId === LAYER_COUNTRIES_FILL) {
+      if (layerId === LAYER_COUNTRIES_FILL || layerId === LAYER_SMALL_COUNTRIES_CIRCLE) {
         const code = String(props.countryCode ?? '');
         const ownedList = data.countryMugsByCode.get(code) ?? [];
         const countryName = ownedList[0]?.countryName ?? String(props.name ?? code);

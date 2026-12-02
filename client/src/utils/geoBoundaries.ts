@@ -2,6 +2,7 @@ import { feature } from 'topojson-client';
 import type { Topology, GeometryCollection } from 'topojson-specification';
 import worldTopology from 'world-atlas/countries-110m.json';
 import usStatesTopology from 'us-atlas/states-10m.json';
+import subdivisionsData from '../data/subdivisions.geo.json';
 
 export const US_FIPS_TO_STATE_CODE: Record<string, string> = {
   '01': 'US-AL',
@@ -94,7 +95,10 @@ export const ISO_NUMERIC_TO_ALPHA2: Record<string, string> = {
 };
 
 let cachedCountries: GeoJSON.FeatureCollection | null = null;
+let cachedCountryCodes: Set<string> | null = null;
 let cachedUsStates: GeoJSON.FeatureCollection | null = null;
+let cachedSubdivisions: GeoJSON.FeatureCollection | null = null;
+let cachedStateCodes: Set<string> | null = null;
 
 export function getCountriesGeoJson(): GeoJSON.FeatureCollection {
   if (cachedCountries) return cachedCountries;
@@ -138,4 +142,37 @@ export function getUsStatesGeoJson(): GeoJSON.FeatureCollection {
   });
   cachedUsStates = fc;
   return fc;
+}
+
+export function getSubdivisionsGeoJson(): GeoJSON.FeatureCollection {
+  if (cachedSubdivisions) return cachedSubdivisions;
+  const us = getUsStatesGeoJson();
+  const extra = subdivisionsData as unknown as GeoJSON.FeatureCollection;
+  cachedSubdivisions = {
+    type: 'FeatureCollection',
+    features: [...us.features, ...extra.features],
+  };
+  return cachedSubdivisions;
+}
+
+export function getAvailableCountryCodes(): Set<string> {
+  if (cachedCountryCodes) return cachedCountryCodes;
+  const codes = new Set<string>();
+  for (const f of getCountriesGeoJson().features) {
+    const code = String(f.properties?.countryCode ?? '');
+    if (code) codes.add(code);
+  }
+  cachedCountryCodes = codes;
+  return codes;
+}
+
+export function getAvailableStateCodes(): Set<string> {
+  if (cachedStateCodes) return cachedStateCodes;
+  const codes = new Set<string>();
+  for (const f of getSubdivisionsGeoJson().features) {
+    const code = String(f.properties?.stateCode ?? '');
+    if (code) codes.add(code);
+  }
+  cachedStateCodes = codes;
+  return codes;
 }

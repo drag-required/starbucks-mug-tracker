@@ -6,7 +6,7 @@ test.describe('Interactive Multi-Layer Map (MapLibre + OpenFreeMap)', () => {
     await resetOpenDb(request);
     await stubExternalTiles(page);
 
-    // Seed one Country, one US State, and one City mug
+    // Seed Country (large + small), US State, UK nation, Canadian province, and City mugs
     const mugs = [
       {
         name: 'Japan',
@@ -17,6 +17,40 @@ test.describe('Interactive Multi-Layer Map (MapLibre + OpenFreeMap)', () => {
         countryName: 'Japan',
         latitude: 36.2048,
         longitude: 138.2529,
+      },
+      {
+        name: 'Singapore',
+        level: 'country',
+        series: 'Discovery Series',
+        size: '14oz Mug',
+        countryCode: 'SG',
+        countryName: 'Singapore',
+        latitude: 1.3521,
+        longitude: 103.8198,
+      },
+      {
+        name: 'England',
+        level: 'state',
+        series: 'Been There',
+        size: '14oz Mug',
+        countryCode: 'GB',
+        countryName: 'United Kingdom',
+        stateCode: 'GB-ENG',
+        stateName: 'England',
+        latitude: 52.3555,
+        longitude: -1.1743,
+      },
+      {
+        name: 'British Columbia',
+        level: 'state',
+        series: 'Discovery Series',
+        size: '14oz Mug',
+        countryCode: 'CA',
+        countryName: 'Canada',
+        stateCode: 'CA-BC',
+        stateName: 'British Columbia',
+        latitude: 53.7267,
+        longitude: -127.6476,
       },
       {
         name: 'Washington',
@@ -61,7 +95,7 @@ test.describe('Interactive Multi-Layer Map (MapLibre + OpenFreeMap)', () => {
     expect(canvasBox?.width).toBeGreaterThan(200);
     expect(canvasBox?.height).toBeGreaterThan(200);
 
-    await expect(mapView).toHaveAttribute('data-filtered-count', '3');
+    await expect(mapView).toHaveAttribute('data-filtered-count', '6');
     await expect(mapView).toHaveAttribute('data-cities-visible', 'true');
     await expect(mapView).toHaveAttribute('data-unowned-visible', 'false');
 

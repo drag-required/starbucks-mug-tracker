@@ -198,17 +198,25 @@ const COUNTRIES: Array<[string, string, number, number, MugSeries[]]> = [
   ['AW', 'Aruba', 12.5211, -69.9683, ['Been There']],
 ];
 
-// [stateCode, stateName, countryCode, countryName, lat, lng]
-const NON_US_STATES_AND_REGIONS: Array<[string, string, string, string, number, number]> = [
-  ['CA-BC', 'British Columbia', 'CA', 'Canada', 53.7267, -127.6476],
-  ['CA-ON', 'Ontario', 'CA', 'Canada', 51.2538, -85.3232],
-  ['CA-QC', 'Quebec', 'CA', 'Canada', 52.9399, -73.5491],
-  ['CA-AB', 'Alberta', 'CA', 'Canada', 53.9333, -116.5765],
-  ['CA-NS', 'Nova Scotia', 'CA', 'Canada', 44.682, -63.7443],
-  ['GB-ENG', 'England', 'GB', 'United Kingdom', 52.3555, -1.1743],
-  ['GB-SCT', 'Scotland', 'GB', 'United Kingdom', 56.4907, -4.2026],
-  ['JP-01', 'Hokkaido', 'JP', 'Japan', 43.2203, 142.8635],
-  ['JP-47', 'Okinawa', 'JP', 'Japan', 26.2124, 127.6809],
+// [stateCode, stateName, countryCode, countryName, lat, lng, seriesList]
+const NON_US_STATES_AND_REGIONS: Array<
+  [string, string, string, string, number, number, MugSeries[]]
+> = [
+  ['CA-BC', 'British Columbia', 'CA', 'Canada', 53.7267, -127.6476, ['Discovery Series', 'Been There']],
+  ['CA-ON', 'Ontario', 'CA', 'Canada', 51.2538, -85.3232, ['Discovery Series', 'Been There']],
+  ['CA-QC', 'Quebec', 'CA', 'Canada', 52.9399, -73.5491, ['Discovery Series', 'Been There']],
+  ['CA-AB', 'Alberta', 'CA', 'Canada', 53.9333, -116.5765, ['Discovery Series', 'Been There']],
+  ['CA-NS', 'Nova Scotia', 'CA', 'Canada', 44.682, -63.7443, ['Been There']],
+  ['CA-MB', 'Manitoba', 'CA', 'Canada', 53.7609, -98.8139, ['Been There']],
+  ['CA-SK', 'Saskatchewan', 'CA', 'Canada', 52.9399, -106.4509, ['Been There']],
+  ['CA-NB', 'New Brunswick', 'CA', 'Canada', 46.5653, -66.4619, ['Been There']],
+  ['CA-NL', 'Newfoundland and Labrador', 'CA', 'Canada', 53.1355, -57.6604, ['Been There']],
+  ['CA-PE', 'Prince Edward Island', 'CA', 'Canada', 46.5107, -63.4168, ['Been There']],
+  ['GB-ENG', 'England', 'GB', 'United Kingdom', 52.3555, -1.1743, ['Been There']],
+  ['GB-SCT', 'Scotland', 'GB', 'United Kingdom', 56.4907, -4.2026, ['Been There']],
+  ['GB-WLS', 'Wales', 'GB', 'United Kingdom', 52.1307, -3.7837, ['Been There']],
+  ['JP-01', 'Hokkaido', 'JP', 'Japan', 43.2203, 142.8635, ['Been There']],
+  ['JP-47', 'Okinawa', 'JP', 'Japan', 26.2124, 127.6809, ['Been There']],
 ];
 
 // [city, countryCode, countryName, stateCode, stateName, lat, lng, seriesList]
@@ -288,10 +296,12 @@ function buildStarterCatalog(): CatalogMug[] {
     }
   }
 
-  for (const [stateCode, stateName, countryCode, countryName, lat, lng] of NON_US_STATES_AND_REGIONS) {
-    items.push(
-      makeCatalogItem('state', 'Been There', stateName, countryCode, countryName, stateCode, stateName, null, lat, lng),
-    );
+  for (const [stateCode, stateName, countryCode, countryName, lat, lng, seriesList] of NON_US_STATES_AND_REGIONS) {
+    for (const series of seriesList) {
+      items.push(
+        makeCatalogItem('state', series, stateName, countryCode, countryName, stateCode, stateName, null, lat, lng),
+      );
+    }
   }
 
   for (const [city, countryCode, countryName, stateCode, stateName, lat, lng, seriesList] of INTERNATIONAL_CITIES) {
