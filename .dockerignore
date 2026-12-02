@@ -3,7 +3,7 @@ node_modules
 .githooks
 .github
 .test-data
-data
+/data
 dist
 e2e
 playwright-report
