@@ -1,8 +1,8 @@
 services:
   starbucks-mug-tracker:
-    build: .
-    # Or pull prebuilt multi-arch image from GHCR once published:
-    # image: ghcr.io/drag-required/starbucks-mug-tracker:latest
+    image: ghcr.io/drag-required/starbucks-mug-tracker:latest
+    # Or build locally from source instead:
+    # build: .
     container_name: starbucks-mug-tracker
     restart: unless-stopped
     ports:

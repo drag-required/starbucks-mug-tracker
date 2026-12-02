@@ -33,15 +33,44 @@ I'm a pilot and pick up Starbucks mugs for my wife on trips, so I built a quick,
 
 ## Quick Start (Docker Compose)
 
+Save a `docker-compose.yml` anywhere on your server:
+
+```yaml
+services:
+  starbucks-mug-tracker:
+    image: ghcr.io/drag-required/starbucks-mug-tracker:latest
+    container_name: starbucks-mug-tracker
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - mug_data:/data
+    environment:
+      - PORT=3000
+      - DATA_DIR=/data
+      - APP_TITLE=Starbucks Mug Tracker
+      # Optional: set ADMIN_PASSWORD in your .env file to lock edits behind a login cookie
+      # - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      # - PUBLIC_READONLY=true
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+
+volumes:
+  mug_data:
+```
+
+Then start it:
+
 ```bash
-git clone https://github.com/drag-required/starbucks-mug-tracker.git
-cd starbucks-mug-tracker
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open `http://localhost:3000` (or `http://<your-server-ip>:3000`).
 
-Your collection is persisted in the `mug_data` volume at `/data/mugs.db`.
+- **Persistence**: The `mug_data` Docker volume is created automatically and stores your SQLite database at `/data/mugs.db`. If you prefer a host bind mount (`./data:/data`) instead, create it with non-root container ownership first: `mkdir -p data && sudo chown -R 1000:1000 data`.
+- **Build from source**: Clone this repo and run `docker compose up -d --build` (uncomment `build: .` in `docker-compose.yml`).
 
 ---
 
