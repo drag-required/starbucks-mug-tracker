@@ -1,6 +1,6 @@
 # Starbucks Mug Tracker
 
-A lightweight, self-hosted Docker web app for tracking your Starbucks location mug collection across **Countries**, **States/Provinces**, and **Cities/Landmarks** — built for homelabs, Proxmox mini PCs, and tiny `e2-micro` cloud VMs.
+A lightweight, self-hosted Docker web app for tracking your Starbucks location mug collection across **Countries**, **States/Provinces**, and **Cities/Landmarks** — built for homelabs, Proxmox mini PCs, and tiny VMs.
 
 I'm a pilot and pick up Starbucks mugs for my wife on trips, so I built a quick, zero-bloat tracker to see our collection on a map and check from my phone on the go whether we already have a mug for wherever I happen to be standing.
 
@@ -81,27 +81,6 @@ Export your current collection from **Settings → Export CSV** for an exact tem
 name,level,series,size,countryCode,countryName,stateCode,stateName,city,latitude,longitude,quantity,acquiredDate,notes,catalogId
 Seattle,city,Been There,14oz Mug,US,United States,US-WA,Washington,Seattle,47.6062,-122.3321,1,2026-05-12,"Pike Place trip",
 ```
-
----
-
-## Local Development, Testing & Secrets Hygiene
-
-Requires **Node.js 24 LTS** (for built-in `node:sqlite`).
-
-```bash
-npm install
-npm run dev          # Starts Hono API (:3000) + Vite client (:5173)
-npm run build        # Builds shared, client, and server
-npm run typecheck    # TypeScript checks across all workspaces
-npm run test         # Unit, API, and component tests (Vitest)
-npm run test:e2e     # Full Playwright browser E2E suite (desktop + mobile)
-npm run check:secrets
-```
-
-### Secrets & PII Protection
-- A pre-commit hook (`.githooks/pre-commit`) runs `scripts/check-secrets.mjs --staged` (and `gitleaks` if installed) on every commit to block `.env` files, `.db` files, API keys, local user paths, and non-noreply git emails.
-- GitHub Actions runs **Gitleaks**, `npm run check:secrets`, **Vitest**, **Playwright E2E**, and a **Docker smoke test** on every push and PR.
-- When publishing on GitHub, also enable **Settings → Code security → Secret scanning** and **Push protection**.
 
 ---
 
