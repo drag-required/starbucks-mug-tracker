@@ -99,7 +99,7 @@ export function CollectionView({
 
   return (
     <div
-      className="mx-auto max-w-5xl space-y-4 px-4 py-5 pb-24 md:pb-8"
+      className="mx-auto max-w-5xl space-y-4 px-4 py-5 pb-8"
       data-testid="collection-view"
     >
       {/* Header & Sub-tabs */}

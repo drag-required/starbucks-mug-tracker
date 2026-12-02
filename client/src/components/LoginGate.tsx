@@ -28,7 +28,7 @@ export function LoginGate({ appTitle, onSuccess }: LoginGateProps) {
 
   return (
     <div
-      className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4"
+      className="safe-top safe-bottom flex h-[100dvh] items-center justify-center bg-[var(--bg-canvas)] px-4"
       data-testid="login-gate"
     >
       <div className="w-full max-w-sm rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 shadow-xl">

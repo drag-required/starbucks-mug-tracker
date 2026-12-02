@@ -24,7 +24,7 @@ export function StatsView({ stats }: StatsViewProps) {
 
   return (
     <div
-      className="mx-auto max-w-4xl space-y-5 px-4 py-5 pb-24 md:pb-8"
+      className="mx-auto max-w-4xl space-y-5 px-4 py-5 pb-8"
       data-testid="stats-view"
     >
       {/* Top KPI Cards */}

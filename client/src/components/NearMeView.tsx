@@ -248,7 +248,7 @@ export function NearMeView({
 
   return (
     <div
-      className="mx-auto max-w-3xl space-y-5 px-4 py-5 pb-24 md:pb-8"
+      className="mx-auto max-w-3xl space-y-5 px-4 py-5 pb-8"
       data-testid="near-me-view"
     >
       {/* Hero Check Card */}

@@ -143,7 +143,7 @@ export default function App() {
 
   if (booting) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
+      <div className="safe-top safe-bottom flex h-[100dvh] items-center justify-center bg-[var(--bg-canvas)] text-sm text-[var(--text-muted)]">
         Brewing your mug map...
       </div>
     );
@@ -161,85 +161,93 @@ export default function App() {
   ];
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+    <div className="fixed inset-0 flex h-[100dvh] w-full flex-col overflow-hidden overscroll-none bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {/* Desktop / Top Header */}
-      <header className="z-30 flex h-14 shrink-0 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 shadow-xs">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00704A] text-white shadow-xs">
-            <Coffee className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-sm font-extrabold tracking-tight sm:text-base">
-              {config.appTitle}
-            </h1>
-            <div className="hidden text-[11px] text-[var(--text-muted)] sm:block">
-              {mugs.length} mugs • {stats?.countriesCount ?? 0} countries
+      <header className="safe-top z-30 shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs">
+        <div className="flex h-14 items-center justify-between px-4">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00704A] text-white shadow-xs">
+              <Coffee className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-sm font-extrabold tracking-tight sm:text-base">
+                {config.appTitle}
+              </h1>
+              <div className="hidden text-[11px] text-[var(--text-muted)] sm:block">
+                {mugs.length} mugs • {stats?.countriesCount ?? 0} countries
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const active = tab === item.id;
-            return (
+          {/* Desktop Nav */}
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-testid={`nav-${item.id}`}
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
+                    active
+                      ? 'bg-[#00704A] text-white'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="flex items-center gap-2">
+            {auth.authEnabled && !auth.authenticated && (
               <button
-                key={item.id}
                 type="button"
-                data-testid={`nav-${item.id}`}
-                onClick={() => setTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors ${
-                  active
-                    ? 'bg-[#00704A] text-white'
-                    : 'text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]'
-                }`}
+                data-testid="readonly-unlock-btn"
+                onClick={() => setSettingsOpen(true)}
+                className="inline-flex items-center gap-1 rounded-xl border border-[#CBA258] bg-[#CBA258]/15 px-2.5 py-1.5 text-xs font-bold text-[#9c7632] dark:text-[#e6c37d]"
               >
-                <Icon className="h-4 w-4" />
-                {item.label}
+                <Lock className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Read-Only • Unlock</span>
               </button>
-            );
-          })}
-        </nav>
+            )}
 
-        {/* Right Controls */}
-        <div className="flex items-center gap-2">
-          {auth.authEnabled && !auth.authenticated && (
             <button
               type="button"
-              data-testid="readonly-unlock-btn"
-              onClick={() => setSettingsOpen(true)}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#CBA258] bg-[#CBA258]/15 px-2.5 py-1.5 text-xs font-bold text-[#9c7632] dark:text-[#e6c37d]"
+              data-testid="theme-toggle-btn"
+              aria-label="Toggle dark mode"
+              onClick={toggleDark}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-[var(--text-muted)] hover:border-[#00704A] hover:text-[var(--text-primary)]"
             >
-              <Lock className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Read-Only • Unlock</span>
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-          )}
 
-          <button
-            type="button"
-            data-testid="theme-toggle-btn"
-            aria-label="Toggle dark mode"
-            onClick={toggleDark}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-[var(--text-muted)] hover:border-[#00704A] hover:text-[var(--text-primary)]"
-          >
-            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
-          <button
-            type="button"
-            data-testid="settings-btn"
-            aria-label="Open settings and backup"
-            onClick={() => setSettingsOpen(true)}
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-[var(--text-muted)] hover:border-[#00704A] hover:text-[var(--text-primary)]"
-          >
-            <Settings className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              data-testid="settings-btn"
+              aria-label="Open settings and backup"
+              onClick={() => setSettingsOpen(true)}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-2 text-[var(--text-muted)] hover:border-[#00704A] hover:text-[var(--text-primary)]"
+            >
+              <Settings className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="relative flex-1 overflow-y-auto overflow-x-hidden">
+      <main
+        className={`relative min-h-0 flex-1 overflow-x-hidden ${
+          tab === 'map'
+            ? 'overflow-hidden touch-none'
+            : 'overflow-y-auto overscroll-contain'
+        }`}
+      >
         {tab === 'map' && (
           <MapView
             mugs={mugs}
@@ -305,33 +313,35 @@ export default function App() {
       <nav
         aria-label="Mobile navigation"
         data-testid="mobile-bottom-nav"
-        className="fixed inset-x-0 bottom-0 z-30 flex h-16 items-center justify-around border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 px-2 backdrop-blur md:hidden"
+        className="safe-bottom z-30 shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur md:hidden"
       >
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = tab === item.id;
-          const isNearMe = item.id === 'near-me';
-          return (
-            <button
-              key={item.id}
-              type="button"
-              data-testid={`mobile-nav-${item.id}`}
-              onClick={() => setTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-bold ${
-                isNearMe
-                  ? active
-                    ? 'bg-[#00704A] text-white shadow'
-                    : 'bg-[#00704A]/15 text-[#00704A]'
-                  : active
-                    ? 'text-[#00704A]'
-                    : 'text-[var(--text-muted)]'
-              }`}
-            >
-              <Icon className="h-5 w-5" />
-              <span>{item.label}</span>
-            </button>
-          );
-        })}
+        <div className="flex h-16 items-center justify-around px-2">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            const isNearMe = item.id === 'near-me';
+            return (
+              <button
+                key={item.id}
+                type="button"
+                data-testid={`mobile-nav-${item.id}`}
+                onClick={() => setTab(item.id)}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-[11px] font-bold ${
+                  isNearMe
+                    ? active
+                      ? 'bg-[#00704A] text-white shadow'
+                      : 'bg-[#00704A]/15 text-[#00704A]'
+                    : active
+                      ? 'text-[#00704A]'
+                      : 'text-[var(--text-muted)]'
+                }`}
+              >
+                <Icon className="h-5 w-5" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
       {/* Modals */}
