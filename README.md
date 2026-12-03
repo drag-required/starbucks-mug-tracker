@@ -1,16 +1,36 @@
 # Starbucks Mug Tracker
 
-A lightweight, self-hosted Docker web app for tracking your Starbucks location mug collection across **Countries**, **States/Provinces**, and **Cities/Landmarks** — built for homelabs, Proxmox mini PCs, and tiny VMs.
+A lightweight, self-hosted Docker web app and **installable mobile PWA** for tracking your Starbucks location mug collection across **Countries**, **States/Provinces**, and **Cities/Landmarks** — built for homelabs, Proxmox mini PCs, and tiny VMs.
 
 I'm a pilot and pick up Starbucks mugs for my wife on trips, so I built a quick, zero-bloat tracker to see our collection on a map and check from my phone on the go whether we already have a mug for wherever I happen to be standing.
 
 ---
 
+## Screenshots
+
+![Interactive dark-mode mug map showing shaded regions, clustered pins, and location popup](docs/screenshots/map-dark.png)
+
+| Stats Dashboard (Light Mode) | Collection & Mug Details |
+| --- | --- |
+| ![Stats dashboard in light mode showing KPIs, series progress, and top countries](docs/screenshots/stats-light.png) | ![Mug detail editor showing series, coordinates, acquisition date, and travel notes](docs/screenshots/collection-detail.png) |
+
+<details>
+<summary>More screenshots: On-the-Go "Near Me" Lookup</summary>
+
+![Near Me 3-tier lookup showing owned mugs and one-tap catalog additions for Seattle](docs/screenshots/near-me.png)
+
+</details>
+
+---
+
 ## Features
 
+- **Installable Mobile PWA**:
+  - Add directly to your iPhone or Android Home Screen for a full-screen, app-like experience on the go
+  - Safe-area-aware mobile layout with locked header and bottom navigation bar (with a dedicated **Near Me** tab) so only the map moves when panning
 - **Multi-Layer Interactive Map**:
-  - Shaded **Country** polygons (`world-atlas`)
-  - Shaded **US State** polygons (`us-atlas`) + region badges for non-US provinces
+  - Shaded **Country** polygons (`world-atlas`) with pin fallbacks for smaller island/city-state nations
+  - Shaded **State, Province & Nation** polygons (`us-atlas` + Natural Earth boundaries covering US states, Canadian provinces/territories, UK constituent nations, and Australian states)
   - Clustered **City & Landmark** pins with quantity badges and edit popups
   - Toggleable **Unowned Catalog** overlay + live **Series** and **Size** filters
   - 100% open-source **MapLibre GL JS + OpenFreeMap** vector map styles (Positron Light & Dark) with zero API keys or rate limits
@@ -18,16 +38,15 @@ I'm a pilot and pick up Starbucks mugs for my wife on trips, so I built a quick,
   - Uses phone GPS (or instant manual city/place search) to check **City**, **State/Province**, **Country**, and **Nearby Spots** (25 / 50 / 100 mi) simultaneously
   - Shows owned vs. starter-catalog mugs with 1-tap **"+ I Bought This"**
 - **Hybrid Starter Catalog + Custom Mugs**:
-  - Pre-seeded with 240+ popular mugs across `Discovery Series`, `Been There`, and `You Are Here` (all 50 US states + DC, major US cities/parks, Canadian provinces/cities, and popular international destinations)
+  - Pre-seeded with 320+ popular mugs across `Discovery Series`, `Been There`, and `You Are Here` (all 50 US states + DC, major US cities/parks, Canadian provinces/cities, UK nations, and popular international destinations)
   - Add custom locations anytime with place search auto-fill or manual coordinates
 - **Collection Stats Dashboard**:
   - KPI totals, US States progress (`X / 50`), Country & Series breakdowns, catalog completion %, and monthly acquisition timeline
 - **Homelab-Ready & Tiny Footprint**:
   - Single-container `node:24-alpine` image powered by Node 24's built-in `node:sqlite` (zero native C++ build dependencies)
-  - Tuned with `--max-old-space-size=128` (~45–65 MB idle RAM) and a single `/data/mugs.db` volume
+  - Tuned with `--max-old-space-size=128` (~25–45 MB idle RAM) and a single `/data/mugs.db` volume
   - Optional `ADMIN_PASSWORD` cookie login with `PUBLIC_READONLY` share mode
   - **JSON & CSV** backup export and merge/replace import
-  - Mobile-first **PWA** (Add to Home Screen on iOS & Android)
 
 ---
 
@@ -74,15 +93,19 @@ Open `http://localhost:3000` (or `http://<your-server-ip>:3000`).
 
 ---
 
-## Phone GPS ("Near Me") Over Remote Access
+## Install on Your Phone (PWA)
 
-Mobile browsers (iOS Safari & Android Chrome) block `navigator.geolocation` on plain `http://` pages except `localhost`. For one-tap phone GPS while traveling, front the container with **HTTPS**, such as:
+Installing **Starbucks Mug Tracker** as a Progressive Web App gives you instant Home Screen access when checking mugs while traveling:
 
-- **Tailscale Serve**: `tailscale serve https / http://127.0.0.1:3000`
-- **Caddy / Nginx Proxy Manager / Traefik**: reverse-proxy `https://mugs.example.com` to port `3000`
-- **Cloudflare Tunnel**: route `https://mugs.example.com` -> `http://localhost:3000`
+- **iPhone / iPad (Safari)**: Open your HTTPS URL → tap **Share** → **Add to Home Screen**.
+- **Android (Chrome)**: Open your HTTPS URL → tap **Menu (`⋮`)** → **Install app** (or **Add to Home screen**).
 
-*(If accessed over plain HTTP, the **Near Me** screen automatically highlights the manual city/place search bar so everything still works seamlessly.)*
+> **HTTPS Required for Full PWA Install & Phone GPS**: Mobile browsers require **HTTPS** (outside `localhost`) both to enable full PWA installation and to allow `navigator.geolocation` for **Near Me**. Front the container with HTTPS using:
+> - **Tailscale Serve**: `tailscale serve https / http://127.0.0.1:3000`
+> - **Caddy / Nginx Proxy Manager / Traefik**: reverse-proxy `https://mugs.example.com` to port `3000`
+> - **Cloudflare Tunnel**: route `https://mugs.example.com` -> `http://localhost:3000`
+>
+> *(If accessed over plain HTTP, the **Near Me** screen automatically highlights the manual city/place search bar so everything still works seamlessly.)*
 
 ---
 
